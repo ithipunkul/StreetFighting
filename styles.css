@@ -1,0 +1,524 @@
+/* ============================================================
+   AM I FIGHT? — 8-bit cyberpunk theme
+   Palette: hot magenta, neon cyan, electric yellow, deep purple
+   ============================================================ */
+:root {
+    --cy-bg-1: #08001f;
+    --cy-bg-2: #1a0036;
+    --cy-magenta: #ff2bd6;
+    --cy-pink: #ff10a0;
+    --cy-cyan: #00fff7;
+    --cy-yellow: #fff200;
+    --cy-orange: #ff7a00;
+    --cy-violet: #8b00ff;
+    --cy-grid: #ff2bd6;
+    --cy-text: #d8f6ff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100%;
+    background: #000;
+    color: var(--cy-text);
+    font-family: 'VT323', 'Courier New', monospace;
+    overflow: hidden;
+    image-rendering: pixelated;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ── Cyberpunk background layers (menu + end screens) ── */
+#menu-screen, #end-screen {
+    background:
+        radial-gradient(ellipse at 50% 30%, #2b0060 0%, var(--cy-bg-2) 40%, var(--cy-bg-1) 75%, #000 100%);
+}
+
+.cy-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        /* horizontal lines (perspective)*/
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 38px,
+            rgba(255, 43, 214, 0.55) 38px,
+            rgba(255, 43, 214, 0.55) 40px
+        ),
+        /* vertical lines */
+        repeating-linear-gradient(
+            to right,
+            transparent 0,
+            transparent 58px,
+            rgba(0, 255, 247, 0.35) 58px,
+            rgba(0, 255, 247, 0.35) 60px
+        );
+    /* Push grid into bottom half + give it a perspective squish */
+    transform: perspective(420px) rotateX(60deg) translateY(40%) scale(2.2);
+    transform-origin: 50% 100%;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 100%);
+    animation: cy-grid-scroll 2.4s linear infinite;
+    opacity: 0.85;
+    z-index: 0;
+}
+@keyframes cy-grid-scroll {
+    0%   { background-position: 0 0, 0 0; }
+    100% { background-position: 0 40px, 0 0; }
+}
+
+.cy-sun {
+    position: absolute;
+    left: 50%;
+    top: 32%;
+    width: 360px;
+    height: 360px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            #ff10a0 0,
+            #ff10a0 8px,
+            transparent 8px,
+            transparent 14px
+        ),
+        radial-gradient(circle at 50% 40%, #fff200 0%, #ff7a00 35%, #ff10a0 70%, transparent 100%);
+    box-shadow:
+        0 0 60px rgba(255, 16, 160, 0.6),
+        0 0 120px rgba(255, 122, 0, 0.4),
+        inset 0 0 50px rgba(255, 242, 0, 0.3);
+    pointer-events: none;
+    z-index: 0;
+    mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+}
+
+.cy-stars {
+    position: absolute;
+    inset: 0 0 60% 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        radial-gradient(2px 2px at 12% 30%, #fff, transparent),
+        radial-gradient(1px 1px at 28% 12%, #00fff7, transparent),
+        radial-gradient(2px 2px at 47% 25%, #fff, transparent),
+        radial-gradient(1px 1px at 62% 8%,  #ff10a0, transparent),
+        radial-gradient(2px 2px at 78% 22%, #fff200, transparent),
+        radial-gradient(1px 1px at 88% 14%, #fff, transparent),
+        radial-gradient(1px 1px at 18% 6%,  #fff, transparent),
+        radial-gradient(2px 2px at 38% 4%,  #00fff7, transparent),
+        radial-gradient(1px 1px at 70% 32%, #fff, transparent);
+    animation: cy-twinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes cy-twinkle { from { opacity: 0.6; } to { opacity: 1; } }
+
+.cy-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.cy-tag {
+    font-family: 'Press Start 2P', 'VT323', monospace;
+    font-size: 10px;
+    color: var(--cy-cyan);
+    letter-spacing: 4px;
+    margin-bottom: 14px;
+    padding: 6px 12px;
+    border: 2px solid var(--cy-cyan);
+    background: rgba(0, 255, 247, 0.08);
+    text-shadow: 0 0 6px var(--cy-cyan);
+    box-shadow:
+        0 0 0 2px #000,
+        0 0 10px rgba(0, 255, 247, 0.6),
+        inset 0 0 8px rgba(0, 255, 247, 0.2);
+    animation: cy-blink 1.6s steps(2) infinite;
+}
+@keyframes cy-blink { 50% { opacity: 0.55; } }
+
+/* ── Pixel title with chromatic-aberration glow ── */
+.title.cy-title {
+    font-family: 'Press Start 2P', 'VT323', monospace;
+    font-size: 64px;
+    color: var(--cy-yellow);
+    letter-spacing: 6px;
+    line-height: 1.1;
+    margin: 0 0 8px;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    /* Layered shadows: pixel-style stacked offsets + neon RGB split + outer glow */
+    text-shadow:
+        4px 0 0 var(--cy-magenta),
+       -4px 0 0 var(--cy-cyan),
+        0 4px 0 #5a005a,
+        0 8px 0 #2a0040,
+        0 0 18px rgba(255, 43, 214, 0.9),
+        0 0 36px rgba(0, 255, 247, 0.6);
+    position: relative;
+    animation: cy-title-flicker 4s infinite;
+}
+@keyframes cy-title-flicker {
+    0%, 19%, 21%, 49%, 51%, 100% { opacity: 1; }
+    20%, 50% { opacity: 0.85; }
+}
+
+.subtitle.cy-subtitle {
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    color: var(--cy-cyan);
+    letter-spacing: 3px;
+    margin: 16px 0 32px;
+    text-shadow: 0 0 8px rgba(0, 255, 247, 0.7);
+}
+
+/* ── Neon arcade button ── */
+.cy-btn {
+    position: relative;
+    background: linear-gradient(180deg, #ff10a0 0%, #b3007a 50%, #5a003d 100%);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    padding: 18px 44px 14px;
+    font-family: 'Press Start 2P', monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    /* Pixelated stepped border using box-shadow */
+    box-shadow:
+        0 0 0 3px #000,
+        0 0 0 6px var(--cy-yellow),
+        0 0 0 9px #000,
+        0 0 24px rgba(255, 16, 160, 0.7),
+        0 0 48px rgba(255, 16, 160, 0.4),
+        inset 0 -6px 0 rgba(0, 0, 0, 0.4),
+        inset 0 4px 0 rgba(255, 255, 255, 0.25);
+    text-shadow:
+        2px 2px 0 #000,
+        0 0 8px var(--cy-yellow);
+    transition: transform 0.08s ease;
+    image-rendering: pixelated;
+}
+.cy-btn:hover { transform: translateY(-2px); }
+.cy-btn:active { transform: translateY(2px); }
+.cy-btn-label {
+    display: block;
+    font-size: 18px;
+    color: var(--cy-yellow);
+    animation: cy-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes cy-pulse {
+    from { text-shadow: 2px 2px 0 #000, 0 0 4px var(--cy-yellow); }
+    to   { text-shadow: 2px 2px 0 #000, 0 0 16px var(--cy-yellow), 0 0 28px var(--cy-orange); }
+}
+.cy-btn-sub {
+    display: block;
+    font-size: 8px;
+    color: var(--cy-cyan);
+    margin-top: 6px;
+    letter-spacing: 4px;
+    text-shadow: 0 0 6px var(--cy-cyan);
+}
+.cy-btn.small {
+    padding: 14px 32px 12px;
+}
+.cy-btn.small .cy-btn-label {
+    font-size: 13px;
+}
+.cy-btn.secondary {
+    background: linear-gradient(180deg, #00bfa6 0%, #00786a 50%, #003a35 100%);
+    box-shadow:
+        0 0 0 3px #000,
+        0 0 0 6px var(--cy-cyan),
+        0 0 0 9px #000,
+        0 0 24px rgba(0, 255, 247, 0.7),
+        0 0 48px rgba(0, 255, 247, 0.35),
+        inset 0 -6px 0 rgba(0, 0, 0, 0.4),
+        inset 0 4px 0 rgba(255, 255, 255, 0.2);
+}
+.cy-btn.secondary .cy-btn-label {
+    color: var(--cy-cyan);
+    animation: cy-pulse-cyan 1s ease-in-out infinite alternate;
+}
+@keyframes cy-pulse-cyan {
+    from { text-shadow: 2px 2px 0 #000, 0 0 4px var(--cy-cyan); }
+    to   { text-shadow: 2px 2px 0 #000, 0 0 16px var(--cy-cyan), 0 0 28px #00bfa6; }
+}
+
+/* ── Terminal-style controls panel ── */
+.cy-panel {
+    margin-top: 36px;
+    width: 520px;
+    max-width: 92vw;
+    background: rgba(8, 0, 31, 0.85);
+    border: 2px solid var(--cy-magenta);
+    box-shadow:
+        0 0 0 2px #000,
+        0 0 24px rgba(255, 43, 214, 0.6),
+        inset 0 0 18px rgba(139, 0, 255, 0.25);
+    text-align: left;
+}
+.cy-panel-bar {
+    display: flex;
+    justify-content: space-between;
+    background: var(--cy-magenta);
+    color: #000;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 6px 10px;
+    letter-spacing: 2px;
+}
+.cy-panel-body {
+    padding: 14px 18px 16px;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+}
+.cy-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 0;
+    border-bottom: 1px dashed rgba(255, 43, 214, 0.25);
+}
+.cy-row:last-child { border-bottom: none; }
+.cy-keys {
+    display: inline-flex;
+    gap: 4px;
+    min-width: 70px;
+}
+kbd {
+    display: inline-block;
+    min-width: 22px;
+    padding: 2px 6px;
+    background: #000;
+    color: var(--cy-yellow);
+    border: 2px solid var(--cy-yellow);
+    box-shadow: 0 0 8px rgba(255, 242, 0, 0.5), inset 0 -2px 0 rgba(255, 122, 0, 0.4);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: 0;
+}
+.cy-act {
+    color: var(--cy-cyan);
+    text-shadow: 0 0 4px rgba(0, 255, 247, 0.5);
+    letter-spacing: 2px;
+}
+.cy-row-ult .cy-act { color: var(--cy-magenta); text-shadow: 0 0 6px var(--cy-magenta); }
+.cy-row-tip {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(0, 255, 247, 0.3);
+    border-bottom: none;
+}
+.cy-tip {
+    color: var(--cy-yellow);
+    font-size: 18px;
+    letter-spacing: 1px;
+    text-shadow: 0 0 6px rgba(255, 242, 0, 0.5);
+}
+
+/* ── CRT scanlines overlay ── */
+.cy-scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.18) 2px,
+        rgba(0, 0, 0, 0.18) 3px
+    );
+    mix-blend-mode: multiply;
+}
+.cy-scanlines::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 255, 247, 0.04),
+        rgba(255, 16, 160, 0.04)
+    );
+    animation: cy-flicker 0.18s steps(2) infinite;
+    pointer-events: none;
+}
+@keyframes cy-flicker { 50% { opacity: 0.6; } }
+
+/* End-screen layout */
+.end-buttons {
+    display: flex;
+    gap: 22px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* ============ GAME SCREEN ============ */
+#game-screen {
+    background: #000;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* Fixed-size stage that JS scales uniformly via CSS variable. */
+.game-stage {
+    position: relative;
+    width: 1024px;
+    height: 540px;
+    transform: scale(var(--stage-scale, 1));
+    transform-origin: center center;
+    flex: 0 0 auto;
+}
+
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 14px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+    z-index: 10;
+    background: linear-gradient(180deg, rgba(0,0,0,0.85), rgba(0,0,0,0));
+}
+
+.player-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.player-hud.right { align-items: flex-end; }
+.player-hud .name {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #ffcc00;
+    margin-bottom: 4px;
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 360px;
+}
+.bar-row.reverse { flex-direction: row-reverse; }
+
+.bar-label {
+    font-size: 11px;
+    color: #aaa;
+    width: 28px;
+    letter-spacing: 1px;
+}
+
+.bar {
+    flex: 1;
+    height: 14px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.15s ease-out;
+}
+.bar-fill.hp  { background: linear-gradient(90deg, #4ade80, #16a34a); }
+.bar-fill.st  { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+.bar-fill.ult { background: linear-gradient(90deg, #c084fc, #ffcc00); box-shadow: 0 0 8px rgba(255, 204, 0, 0.5); }
+
+.player-hud.right .bar-fill {
+    transform-origin: right;
+    margin-left: auto;
+}
+
+.rounds {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+}
+.rounds .pip {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #222;
+    border: 1px solid #555;
+}
+.rounds .pip.win { background: #ffcc00; box-shadow: 0 0 8px #ffcc00; }
+
+.round-info {
+    text-align: center;
+    padding-top: 6px;
+}
+#round-label {
+    font-size: 22px;
+    color: #ffcc00;
+    letter-spacing: 3px;
+}
+#round-timer {
+    font-size: 36px;
+    font-weight: bold;
+    color: #fff;
+}
+
+#game-canvas {
+    display: block;
+    background: #000;
+    image-rendering: pixelated;
+    width: 1024px;
+    height: 540px;
+}
+
+.banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 96px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    text-shadow: 0 0 30px #000, 0 4px 0 #b91c1c;
+    color: #ffcc00;
+    z-index: 20;
+    pointer-events: none;
+    animation: pop 0.3s ease-out;
+}
+.banner.hidden { display: none; }
+@keyframes pop {
+    0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+#end-screen .title { font-size: 90px; }

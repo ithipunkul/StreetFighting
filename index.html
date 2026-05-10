@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Am i Fight?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div id="game-container">
+        <!-- Title screen -->
+        <div id="menu-screen" class="screen active">
+            <div class="cy-grid"></div>
+            <div class="cy-sun"></div>
+            <div class="cy-stars"></div>
+            <div class="cy-content">
+                <div class="cy-tag">// SYS.READY //</div>
+                <h1 class="title cy-title" data-text="AM I FIGHT?">AM I FIGHT?</h1>
+                <p class="subtitle cy-subtitle">&gt;&gt; BEST_OF_3 :: YOU vs BOT_AI &lt;&lt;</p>
+                <button id="play-btn" class="cy-btn">
+                    <span class="cy-btn-label">► PRESS START ◄</span>
+                    <span class="cy-btn-sub">CLICK TO PLAY</span>
+                </button>
+                <div class="cy-panel">
+                    <div class="cy-panel-bar"><span>CONTROLS.CFG</span><span>v1.0</span></div>
+                    <div class="cy-panel-body">
+                        <div class="cy-row"><span class="cy-keys"><kbd>A</kbd><kbd>D</kbd></span><span class="cy-act">MOVE</span></div>
+                        <div class="cy-row"><span class="cy-keys"><kbd>W</kbd></span><span class="cy-act">JUMP</span></div>
+                        <div class="cy-row"><span class="cy-keys"><kbd>S</kbd></span><span class="cy-act">GUARD (HOLD)</span></div>
+                        <div class="cy-row"><span class="cy-keys"><kbd>J</kbd></span><span class="cy-act">LIGHT ATK</span></div>
+                        <div class="cy-row"><span class="cy-keys"><kbd>K</kbd></span><span class="cy-act">HEAVY ATK</span></div>
+                        <div class="cy-row"><span class="cy-keys"><kbd>L</kbd></span><span class="cy-act">DODGE / AIR DASH</span></div>
+                        <div class="cy-row cy-row-ult"><span class="cy-keys"><kbd>U</kbd></span><span class="cy-act">ULTIMATE [WHEN FULL]</span></div>
+                        <div class="cy-row cy-row-tip"><span class="cy-tip">TIP &gt; mid-jump + <kbd>A</kbd>/<kbd>D</kbd> + <kbd>L</kbd> = air dodge</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="cy-scanlines"></div>
+        </div>
+
+        <!-- Game screen -->
+        <div id="game-screen" class="screen">
+          <div class="game-stage">
+            <div id="hud">
+                <div class="player-hud left">
+                    <div class="name">YOU</div>
+                    <div class="bar-row">
+                        <div class="bar-label">HP</div>
+                        <div class="bar"><div id="p1-hp" class="bar-fill hp"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label">STA</div>
+                        <div class="bar"><div id="p1-st" class="bar-fill st"></div></div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label">ULT</div>
+                        <div class="bar"><div id="p1-ult" class="bar-fill ult"></div></div>
+                    </div>
+                    <div class="rounds" id="p1-rounds"></div>
+                </div>
+
+                <div class="round-info">
+                    <div id="round-label">Round 1</div>
+                    <div id="round-timer">--</div>
+                </div>
+
+                <div class="player-hud right">
+                    <div class="name">BOT</div>
+                    <div class="bar-row reverse">
+                        <div class="bar-label">HP</div>
+                        <div class="bar"><div id="p2-hp" class="bar-fill hp"></div></div>
+                    </div>
+                    <div class="bar-row reverse">
+                        <div class="bar-label">STA</div>
+                        <div class="bar"><div id="p2-st" class="bar-fill st"></div></div>
+                    </div>
+                    <div class="bar-row reverse">
+                        <div class="bar-label">ULT</div>
+                        <div class="bar"><div id="p2-ult" class="bar-fill ult"></div></div>
+                    </div>
+                    <div class="rounds" id="p2-rounds"></div>
+                </div>
+            </div>
+
+            <canvas id="game-canvas" width="1024" height="540"></canvas>
+
+            <div id="round-banner" class="banner hidden"></div>
+          </div>
+        </div>
+
+        <!-- End screen -->
+        <div id="end-screen" class="screen">
+            <div class="cy-grid"></div>
+            <div class="cy-content">
+                <div class="cy-tag">// MATCH_RESULT //</div>
+                <h1 id="end-title" class="title cy-title" data-text="YOU WIN">YOU WIN</h1>
+                <div class="end-buttons">
+                    <button id="rematch-btn" class="cy-btn small"><span class="cy-btn-label">► REMATCH</span></button>
+                    <button id="home-btn" class="cy-btn small secondary"><span class="cy-btn-label">◄ BACK TO HOME</span></button>
+                </div>
+            </div>
+            <div class="cy-scanlines"></div>
+        </div>
+    </div>
+
+    <script src="js/input.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/bot.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
